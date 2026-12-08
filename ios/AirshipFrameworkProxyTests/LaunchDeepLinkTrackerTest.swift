@@ -125,6 +125,31 @@ final class LaunchDeepLinkTrackerTest: XCTestCase {
         XCTAssertNil(result)
     }
 
+    func testDelayedResolveWithoutActiveResolvesNil() async {
+        let tracker = LaunchDeepLinkTracker(sleep: { _ in })
+        let task = Task { await tracker.takeLaunchDeepLink() }
+        await Task.yield()
+        tracker.resolveLaunch(after: 3)
+        await tracker.pendingResolve?.value
+        let result = await task.value
+        XCTAssertNil(result)
+    }
+
+    func testActiveWithPendingTapReplacesDelayedResolve() async {
+        let tracker = LaunchDeepLinkTracker(sleep: { _ in })
+        tracker.resolveLaunch(after: 3)
+        let delayedResolve = tracker.pendingResolve
+        tracker.onAppBecameActive(tapPending: true)
+        XCTAssertTrue(delayedResolve?.isCancelled == true)
+        tracker.onNotificationResponse(
+            userInfo: ["^d": "myapp://home"],
+            isDefaultAction: true
+        )
+        await tracker.pendingResolve?.value
+        let result = await tracker.takeLaunchDeepLink()
+        XCTAssertEqual(result, "myapp://home")
+    }
+
     func testActiveAfterResolvedSchedulesNothing() {
         let tracker = LaunchDeepLinkTracker(sleep: { _ in })
         tracker.onLaunchResolved()

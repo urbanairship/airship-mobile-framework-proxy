@@ -34,6 +34,9 @@ public final class AirshipProxy: Sendable {
         NSClassFromString("AirshipPluginExtender") as? any AirshipPluginExtenderProtocol.Type
     }()
 
+    /// How long to wait for didBecomeActive when takeOff finds the app already active.
+    private static let launchTapGracePeriod: TimeInterval = 3
+
     @MainActor
     public var delegate: (any AirshipProxyDelegate)?
     @MainActor
@@ -263,9 +266,9 @@ public final class AirshipProxy: Sendable {
         }
 
         if AppStateTracker.shared.state == .active {
-            // A takeOff after activation gets no didBecomeActive, and its notification delegate was
-            // set too late for iOS to deliver a launch tap, so no link can still arrive.
-            LaunchDeepLinkTracker.shared.onLaunchResolved()
+            // A takeOff from `+load` also reads `.active`, before UIApplication exists; its didBecomeActive
+            // still comes and replaces this wait, while a takeOff after activation gets none.
+            LaunchDeepLinkTracker.shared.resolveLaunch(after: AirshipProxy.launchTapGracePeriod)
         }
 
         Airship.push.defaultPresentationOptions = self.proxyStore.foregroundPresentationOptions
