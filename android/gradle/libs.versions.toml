@@ -1,8 +1,8 @@
 [versions]
 
 # Airship
-airshipProxy = '15.16.3'
-airship = '20.12.1'
+airshipProxy = '15.16.4'
+airship = '20.12.3'
 
 # Gradle plugins
 androidGradlePlugin = '8.13.1'
