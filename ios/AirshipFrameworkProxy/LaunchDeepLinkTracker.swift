@@ -74,10 +74,20 @@ final class LaunchDeepLinkTracker {
             onLaunchResolved()
             return
         }
+        resolveLaunch(after: Self.maxStashAge)
+    }
+
+    /// Resolves the launch without a deep link after `delay`, unless a tap
+    /// or `onAppBecameActive(tapPending:)` settles it first.
+    ///
+    /// Calling either again replaces the pending resolve.
+    /// - Parameter delay: Seconds to wait before resolving.
+    func resolveLaunch(after delay: TimeInterval) {
+        guard !launchResolved else { return }
         pendingResolve?.cancel()
         let sleep = self.sleep
         pendingResolve = Task { [weak self] in
-            await sleep(Self.maxStashAge)
+            await sleep(delay)
             guard !Task.isCancelled else { return }
             self?.onLaunchResolved()
         }
