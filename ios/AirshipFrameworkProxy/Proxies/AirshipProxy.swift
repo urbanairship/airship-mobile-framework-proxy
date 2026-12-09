@@ -34,6 +34,9 @@ public final class AirshipProxy: Sendable {
         NSClassFromString("AirshipPluginExtender") as? any AirshipPluginExtenderProtocol.Type
     }()
 
+    /// How long to wait for didBecomeActive when takeOff finds the app already active.
+    private static let launchTapGracePeriod: TimeInterval = 3
+
     @MainActor
     public var delegate: (any AirshipProxyDelegate)?
     @MainActor
@@ -228,13 +231,34 @@ public final class AirshipProxy: Sendable {
             }
         }
 
-        if AppStateTracker.shared.isForegrounded {
-            LaunchDeepLinkTracker.shared.onLaunchResolved()
-        } else {
-            Task { @MainActor in
-                await AppStateTracker.shared.waitForActive()
-                LaunchDeepLinkTracker.shared.onLaunchResolved()
+        NotificationCenter.default.addObserver(
+            forName: AppStateTracker.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            MainActor.assumeIsolated {
+                // A recorded tap never reaches our delegate if push is disabled or the app handles responses itself.
+                let tapPending = Airship.analytics.conversionSendID != nil
+                    && Airship.privacyManager.isEnabled(.push)
+                    && Airship.push.onNotificationResponseReceived == nil
+                LaunchDeepLinkTracker.shared.onAppBecameActive(tapPending: tapPending)
             }
+        }
+
+        NotificationCenter.default.addObserver(
+            forName: AppStateTracker.didEnterBackgroundNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            MainActor.assumeIsolated {
+                LaunchDeepLinkTracker.shared.onAppEnteredBackground()
+            }
+        }
+
+        if AppStateTracker.shared.state == .active {
+            // A takeOff from `+load` also reads `.active`, before UIApplication exists; its didBecomeActive
+            // still comes and replaces this wait, while a takeOff after activation gets none.
+            LaunchDeepLinkTracker.shared.resolveLaunch(after: AirshipProxy.launchTapGracePeriod)
         }
 
         Airship.push.defaultPresentationOptions = self.proxyStore.foregroundPresentationOptions
