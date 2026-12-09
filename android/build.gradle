@@ -44,6 +44,16 @@ tasks.named("nmcpZipAggregation", Zip) {
     exclude("**/*.asc.md5", "**/*.asc.sha1", "**/*.asc.sha256", "**/*.asc.sha512")
 }
 
+// Modules skip signing when no key is set, and Central rejects unsigned uploads only after validation.
+gradle.taskGraph.whenReady { graph ->
+    if (graph.hasTask(":nmcpPublishAggregationToCentralPortal")) {
+        def signingKey = System.getenv("SIGNING_KEY") ?: findProperty("signing.key")
+        if (!signingKey) {
+            throw new GradleException("No signing key (SIGNING_KEY or signing.key): the Maven Central upload would be unsigned.")
+        }
+    }
+}
+
 
 spotless {
     kotlin {
