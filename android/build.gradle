@@ -9,9 +9,10 @@ buildscript {
 
 plugins {
     alias(libs.plugins.benmanes.versions)
-    alias(libs.plugins.nexus.publishing)
+    alias(libs.plugins.nmcp.aggregation)
     alias(libs.plugins.spotless)
 
+    alias(libs.plugins.nmcp).apply(false)
     alias(libs.plugins.kotlin.android).apply(false)
     alias(libs.plugins.android.library).apply(false)
 }
@@ -22,34 +23,34 @@ tasks.register('getVersion') {
     }
 }
 
-nexusPublishing {
-    // user and pass are required for publishing.
-    def user = System.getenv("SONATYPE_USERNAME") ?: findProperty("sonatype.username")
-    def pass = System.getenv("SONATYPE_PASSWORD") ?: findProperty("sonatype.password")
-    // profileId is optional, but supposedly speeds things up if set.
-    def profileId = System.getenv("SONATYPE_STAGING_PROFILE_ID") ?: findProperty("sonatype.stagingProfileId")
-    if (user != null && pass != null) {
-        repositories {
-            sonatype {
-                // see: https://central.sonatype.org/publish/publish-portal-ossrh-staging-api/#configuration
-                nexusUrl.set(uri("https://ossrh-staging-api.central.sonatype.com/service/local/"))
-                snapshotRepositoryUrl.set(uri("https://central.sonatype.com/repository/maven-snapshots/"))
+nmcpAggregation {
+    centralPortal {
+        username = System.getenv("SONATYPE_USERNAME") ?: findProperty("sonatype.username") ?: ""
+        password = System.getenv("SONATYPE_PASSWORD") ?: findProperty("sonatype.password") ?: ""
 
-                username.set(user)
-                password.set(pass)
-                if (profileId != null && !profileId.isEmpty()) {
-                    stagingProfileId.set(profileId)
-                }
-            }
+        publishingType = "AUTOMATIC"
+        validationTimeout = Duration.ofMinutes(30)
+    }
+}
+
+dependencies {
+    nmcpAggregation(project(":airship-framework-proxy"))
+    nmcpAggregation(project(":airship-framework-proxy-hms"))
+}
+
+// Central doesn't need checksums for .asc signatures, and each one counts toward the monthly file limit:
+// https://central.sonatype.org/publish/requirements/
+tasks.named("nmcpZipAggregation", Zip) {
+    exclude("**/*.asc.md5", "**/*.asc.sha1", "**/*.asc.sha256", "**/*.asc.sha512")
+}
+
+// Modules skip signing when no key is set, and Central rejects unsigned uploads only after validation.
+gradle.taskGraph.whenReady { graph ->
+    if (graph.hasTask(":nmcpPublishAggregationToCentralPortal")) {
+        def signingKey = System.getenv("SIGNING_KEY") ?: findProperty("signing.key")
+        if (!signingKey) {
+            throw new GradleException("No signing key (SIGNING_KEY or signing.key): the Maven Central upload would be unsigned.")
         }
-        transitionCheckOptions {
-            maxRetries.set(100)
-            delayBetween.set(Duration.ofSeconds(60 * 2))
-        }
-        connectTimeout = Duration.ofSeconds(60 * 30)
-        clientTimeout = Duration.ofSeconds(60 * 30)
-    } else {
-        logger.info("Missing publishing credentials! Nexus publishing will not be configured.")
     }
 }
 
