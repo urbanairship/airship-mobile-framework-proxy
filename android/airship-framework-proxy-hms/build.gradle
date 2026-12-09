@@ -2,6 +2,7 @@ plugins {
     alias libs.plugins.android.library
     id 'maven-publish'
     id 'signing'
+    alias libs.plugins.nmcp
 }
 
 group = 'com.urbanairship.android'
@@ -66,7 +67,9 @@ publishing {
             artifactId project.name
             version project.version
 
-            artifact("$buildDir/outputs/aar/" + project.name + "-release.aar")
+            artifact("$buildDir/outputs/aar/" + project.name + "-release.aar") {
+                builtBy { tasks.named('bundleReleaseAar') }
+            }
 
             pom.withXml {
                 def root = asNode()

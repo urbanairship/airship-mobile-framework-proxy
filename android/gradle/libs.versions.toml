@@ -6,7 +6,7 @@ airship = '21.2.0'
 
 # Gradle plugins
 androidGradlePlugin = '8.13.1'
-nexusPublishPlugin = '2.0.0'
+nmcpPlugin = '1.4.4'
 gradle-versions =  '0.53.0'
 preferenceKtx = "1.2.1"
 spotlessPlugin = '8.1.0'
@@ -32,7 +32,8 @@ androidx-test-runner = '1.7.0'
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 android-library = { id = 'com.android.library', version.ref = "androidGradlePlugin" }
 benmanes-versions = { id = 'com.github.ben-manes.versions', version.ref = "gradle-versions" }
-nexus-publishing = { id = 'io.github.gradle-nexus.publish-plugin', version.ref = "nexusPublishPlugin" }
+nmcp = { id = 'com.gradleup.nmcp', version.ref = "nmcpPlugin" }
+nmcp-aggregation = { id = 'com.gradleup.nmcp.aggregation', version.ref = "nmcpPlugin" }
 spotless = { id = 'com.diffplug.spotless', version.ref = "spotlessPlugin" }
 
 [libraries]
