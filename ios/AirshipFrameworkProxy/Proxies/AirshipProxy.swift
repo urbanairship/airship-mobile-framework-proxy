@@ -216,6 +216,14 @@ public final class AirshipProxy: Sendable {
             }
         }
 
+        let displayedEvents = Airship.inAppAutomation.inAppMessaging.messageDisplayedEvents
+        Task {
+            await AirshipInAppProxy.forwardDisplayedEvents(
+                displayedEvents,
+                to: AirshipProxyEventEmitter.shared
+            )
+        }
+
         Task {
             await EmbeddedEventEmitter.shared.start()
         }
