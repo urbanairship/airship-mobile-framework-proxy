@@ -16,6 +16,11 @@ public final class AirshipProxyEventEmitter {
 
     private var pendingEvents: [any AirshipProxyEvent] = []
 
+    /// Per-type cap on queued events. Past it the oldest events of that type are dropped.
+    private static let maxPendingByType: [AirshipProxyEventType: Int] = [
+        .inAppMessageDisplayed: 64
+    ]
+
     public nonisolated var pendingEventPublisher: AnyPublisher<any AirshipProxyEvent, Never> {
         eventSubject.eraseToAnyPublisher()
     }
@@ -90,8 +95,22 @@ public final class AirshipProxyEventEmitter {
             AirshipLogger.trace("addEvent replacePending=true, type=\(event.type), removed=\(removed), pendingCount=\(pendingEvents.count)")
         }
         pendingEvents.append(event)
+        trimPendingEvents(of: event.type)
         AirshipLogger.trace("addEvent emitted event: type=\(event.type), replacePending=\(replacePending)")
         updateContinuation.yield(event)
         eventSubject.send(event)
+    }
+
+    private func trimPendingEvents(of type: AirshipProxyEventType) {
+        guard let limit = Self.maxPendingByType[type] else { return }
+        var excess = pendingEvents.filter { $0.type == type }.count - limit
+        guard excess > 0 else { return }
+
+        pendingEvents.removeAll { event in
+            guard excess > 0, event.type == type else { return false }
+            excess -= 1
+            return true
+        }
+        AirshipLogger.trace("trimPendingEvents type=\(type), limit=\(limit)")
     }
 }

@@ -38,6 +38,7 @@
 		6E142EC1296F85CD00F71E23 /* TagGroupOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E142E6D296E3DEB00F71E23 /* TagGroupOperation.swift */; };
 		6E142EC2296F87DA00F71E23 /* AirshipProxyEventEmitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E142E8D296F852300F71E23 /* AirshipProxyEventEmitter.swift */; };
 		6E1EEE772BD2D34C00B45A87 /* AirshipProxyEventEmitterTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E1EEE762BD2D34B00B45A87 /* AirshipProxyEventEmitterTest.swift */; };
+		6E6206A12F0000010000AAA1 /* InAppMessageDisplayedEventTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E6206A22F0000010000AAA2 /* InAppMessageDisplayedEventTest.swift */; };
 		6E2DA79E2D4056E9000E9143 /* ProxyPushPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2DA79D2D4056E5000E9143 /* ProxyPushPayload.swift */; };
 		6E2F49AD2DC0282F00166873 /* AirshipAutomation in Frameworks */ = {isa = PBXBuildFile; productRef = 6E2F49AC2DC0282F00166873 /* AirshipAutomation */; };
 		6E2F49AF2DC0282F00166873 /* AirshipCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6E2F49AE2DC0282F00166873 /* AirshipCore */; };
@@ -108,6 +109,7 @@
 		6E142E96296F852300F71E23 /* AirshipProxyEvent.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AirshipProxyEvent.swift; sourceTree = "<group>"; };
 		6E142E97296F852300F71E23 /* AirshipPreferenceCenterProxy.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AirshipPreferenceCenterProxy.swift; sourceTree = "<group>"; };
 		6E1EEE762BD2D34B00B45A87 /* AirshipProxyEventEmitterTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirshipProxyEventEmitterTest.swift; sourceTree = "<group>"; };
+		6E6206A22F0000010000AAA2 /* InAppMessageDisplayedEventTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppMessageDisplayedEventTest.swift; sourceTree = "<group>"; };
 		6E2DA79D2D4056E5000E9143 /* ProxyPushPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyPushPayload.swift; sourceTree = "<group>"; };
 		6E3A02902CA60B2600B0C5CF /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
 		6E3A02932CA60B8200B0C5CF /* LiveActivityInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityInfo.swift; sourceTree = "<group>"; };
@@ -214,6 +216,7 @@
 				6E07689C2A0038F80014E2A9 /* ScopedSubscriptionListOperationTest.swift */,
 				842981FE2AA10D6600456BDB /* TagOperationTest.swift */,
 				6E1EEE762BD2D34B00B45A87 /* AirshipProxyEventEmitterTest.swift */,
+				6E6206A22F0000010000AAA2 /* InAppMessageDisplayedEventTest.swift */,
 				46696F3FAC1D351E957ABCAC /* LaunchDeepLinkTrackerTest.swift */,
 			);
 			path = AirshipFrameworkProxyTests;
@@ -451,6 +454,7 @@
 				6E142E5A296E3A8800F71E23 /* FeatureTests.swift in Sources */,
 				0A1B2C3D4E5F600000000001 /* ProxyPushPayloadTests.swift in Sources */,
 				6E1EEE772BD2D34C00B45A87 /* AirshipProxyEventEmitterTest.swift in Sources */,
+				6E6206A12F0000010000AAA1 /* InAppMessageDisplayedEventTest.swift in Sources */,
 				6E07689629FC48450014E2A9 /* AttributeOperationTest.swift in Sources */,
 				46696F40AC1D351E957ABCAD /* LaunchDeepLinkTrackerTest.swift in Sources */,
 			);

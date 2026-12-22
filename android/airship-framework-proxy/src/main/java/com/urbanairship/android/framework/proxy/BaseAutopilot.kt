@@ -18,10 +18,12 @@ import com.urbanairship.android.framework.proxy.events.EventEmitter
 import com.urbanairship.android.framework.proxy.events.FeatureFlagStatusChangedEvent
 import com.urbanairship.android.framework.proxy.events.NotificationStatusEvent
 import com.urbanairship.android.framework.proxy.events.PendingEmbeddedUpdated
+import com.urbanairship.android.framework.proxy.events.forwardTo
 import com.urbanairship.android.framework.proxy.proxies.AirshipProxy
 import com.urbanairship.android.framework.proxy.proxies.toProxyString
 import com.urbanairship.app.ApplicationListener
 import com.urbanairship.app.GlobalActivityMonitor
+import com.urbanairship.automation.inAppAutomation
 import com.urbanairship.featureflag.FeatureFlagManager
 import com.urbanairship.messagecenter.MessageCenter
 import com.urbanairship.permission.Permission
@@ -118,6 +120,11 @@ public abstract class BaseAutopilot : Autopilot() {
                         replacePending = true
                     )
                 }
+        }
+
+        dispatcher.launch {
+            Airship.inAppAutomation.inAppMessaging.messageDisplayedEvents
+                .forwardTo(EventEmitter.shared())
         }
 
         // Set our custom notification provider

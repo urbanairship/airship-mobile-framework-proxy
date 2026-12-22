@@ -53,3 +53,21 @@ public final class AirshipInAppProxy: Sendable {
         }
     }
 }
+
+extension AirshipInAppProxy {
+
+    /// Adds a proxy event to the emitter for each displayed event, until the stream finishes.
+    ///
+    /// - Parameters:
+    ///   - events: The native displayed events.
+    ///   - emitter: The emitter to add events to.
+    @MainActor
+    static func forwardDisplayedEvents(
+        _ events: AsyncStream<InAppMessageDisplayedEvent>,
+        to emitter: AirshipProxyEventEmitter
+    ) async {
+        for await event in events {
+            emitter.addEvent(InAppMessageDisplayedProxyEvent(event))
+        }
+    }
+}

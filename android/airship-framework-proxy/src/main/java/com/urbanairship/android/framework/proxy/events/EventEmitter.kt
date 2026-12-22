@@ -35,11 +35,28 @@ public class EventEmitter {
                 }
             }
             pendingEvents.add(event)
+            trimPending(event.type)
             UALog.v { "addEvent emitted event: type=${event.type}, body=${event.body}, replacePending=$replacePending" }
             scope.launch {
                 pendingEventsFlow.emit(event)
             }
         }
+    }
+
+    private fun trimPending(type: EventType) {
+        val limit = maxPendingByType[type] ?: return
+        var excess = pendingEvents.count { it.type == type } - limit
+        if (excess <= 0) return
+
+        pendingEvents.removeAll {
+            if (excess > 0 && it.type == type) {
+                excess--
+                true
+            } else {
+                false
+            }
+        }
+        UALog.v { "trimPending type=$type, limit=$limit" }
     }
 
     /**
@@ -92,6 +109,9 @@ public class EventEmitter {
     }
 
     public companion object {
+        /** Per-type cap on queued events. Past it the oldest events of that type are dropped. */
+        private val maxPendingByType = mapOf(EventType.IN_APP_MESSAGE_DISPLAYED to 64)
+
         private val sharedInstance = EventEmitter()
 
         /**

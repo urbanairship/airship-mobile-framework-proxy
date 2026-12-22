@@ -5,6 +5,7 @@ import UserNotifications
 import AirshipKit
 #elseif canImport(AirshipCore)
 import AirshipCore
+import AirshipAutomation
 #endif
 import AirshipScenes
 
@@ -26,6 +27,7 @@ public enum AirshipProxyEventType: CaseIterable, Equatable, Sendable {
     case liveActivitiesUpdated
 
     case featureFlagStatusChanged
+    case inAppMessageDisplayed
 }
 
 public protocol AirshipProxyEvent: Sendable {
@@ -223,6 +225,25 @@ struct FeatureFlagStatusChangedEvent: AirshipProxyEvent {
 
     struct Body: Codable, Sendable {
         let status: FeatureFlagStatusProxy
+    }
+}
+
+struct InAppMessageDisplayedProxyEvent: AirshipProxyEvent {
+    let type: AirshipProxyEventType = .inAppMessageDisplayed
+    let body: Body
+
+    init(_ event: InAppMessageDisplayedEvent) {
+        self.body = Body(
+            scheduleId: event.scheduleID,
+            extras: event.message.extras,
+            campaigns: event.campaigns
+        )
+    }
+
+    struct Body: Codable, Sendable {
+        let scheduleId: String
+        let extras: AirshipJSON?
+        let campaigns: AirshipJSON?
     }
 }
 
